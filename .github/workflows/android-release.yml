@@ -15,7 +15,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -23,8 +23,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Extract AgentOS source
-        run: mkdir agentos-src && unzip AgentOS-v0.4.0-source.zip -d agentos-src
+      - name: Reconstruct and validate source archive
+        shell: bash
+        run: |
+          cat AgentOS-source.part-*.b64 | base64 --decode > AgentOS-v0.4.0-source.zip
+          unzip -t AgentOS-v0.4.0-source.zip
+          mkdir agentos-src
+          unzip AgentOS-v0.4.0-source.zip -d agentos-src
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
@@ -52,8 +57,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Extract AgentOS source
-        run: mkdir agentos-src && unzip AgentOS-v0.4.0-source.zip -d agentos-src
+      - name: Reconstruct and validate source archive
+        shell: bash
+        run: |
+          cat AgentOS-source.part-*.b64 | base64 --decode > AgentOS-v0.4.0-source.zip
+          unzip -t AgentOS-v0.4.0-source.zip
+          mkdir agentos-src
+          unzip AgentOS-v0.4.0-source.zip -d agentos-src
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
@@ -85,7 +95,7 @@ jobs:
           else
             echo "tag_name=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
-      - name: Publish GitHub release with APK
+      - name: Publish GitHub release with APK and source
         if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
         uses: softprops/action-gh-release@v2
         with:
@@ -93,8 +103,10 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: AgentOS ${{ steps.release_meta.outputs.tag_name }}
           generate_release_notes: true
-          files: AgentOS-*-debug.apk
+          files: |
+            AgentOS-*-debug.apk
+            AgentOS-v0.4.0-source.zip
           body: |
-            AgentOS Android debug APK.
+            AgentOS Android debug APK and complete source archive.
 
-            This APK is intended for testing. It is not signed with a private production keystore and is not a Play Store release. Configure an authenticated HTTPS backend and an allowlisted model endpoint before using hosted services.
+            This APK is for testing. It is not signed with a private production keystore and is not a Play Store release. Configure an authenticated HTTPS backend and an allowlisted model endpoint before connecting hosted model services.
