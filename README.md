@@ -1,20 +1,26 @@
-# AgentOS v0.7.0
+# AgentOS v0.8.0 — Code Studio
 
-AgentOS is a mobile-first multi-agent AI workspace. The v0.7.0 update combines context recovery and bounded CEO loops with collaborative multi-agent coding and an offline simulated browser preview.
+AgentOS is a coding-first multi-agent workspace. Its home screen is a chat-style Code Studio: describe a project, let the CEO plan and coordinate specialist coding agents, then inspect generated files and preview the result alongside the conversation.
 
-## What is new
+## Coding workspace
 
-- **Context-window recovery:** when a provider reports a context limit, AgentOS creates a concise handoff retaining the task objective, constraints, decisions, completed work, pending work, risks and next action, then retries once with that handoff.
-- **Bounded looping:** optional CEO loop mode re-evaluates remaining success criteria after each cycle, carries forward a compact handoff and stops when complete. It is off by default and limited to 2–5 cycles.
-- **Collaborative Code Studio:** a CEO architect plans the project and splits work across specialist agents. Specialists contribute code in parallel; the CEO reconciles conflicts and integrates the result. Generated files can be browsed and exported as a ZIP bundle.
-- **Simulated Browser Preview:** preview the generated HTML app or website inside AgentOS. Local CSS and JavaScript are resolved from the project and the preview runs in a restricted iframe. It is an offline preview, not full Chromium or a deployment environment; network requests and external resources are blocked.
-- **Hugging Face Model Hub and Colab handoff:** search models, select repository revisions and files, and generate setup cells for Ollama (default), llama.cpp or vLLM.
+- **Left sidebar:** start a project, switch between Code Studio, Projects, Agent missions and Model Hub, open files, preview, AI team and activity, and revisit recent projects.
+- **Main conversation:** describe a change in plain language, follow CEO and specialist progress, and keep the composer at the bottom. Use Ctrl/Command + Enter to start a build.
+- **Right inspector:** open Files, Preview, Agents or Activity without leaving the coding conversation. Collapse it for more chat space.
+- **Projects:** completed coding projects are stored locally in this browser profile (up to eight recent projects, subject to available browser storage) and can be reopened on the same device.
+- **Mobile:** navigation opens as a drawer and the right inspector slides in as a tool panel.
 
-## Architecture and boundaries
+## Multi-agent coding
 
-The CEO and specialist agents use the configured OpenAI-compatible provider. Up to 12 specialists can be configured and up to 6 can execute concurrently. Code Studio uses the same provider connection and context recovery as missions.
+The CEO plans the architecture, divides work into specialist tasks, runs code contributors in parallel, and integrates their project files. Context-window handoff and bounded CEO loop features remain available. The team uses the OpenAI-compatible model connection configured in Settings.
 
-The coding agents return project files; they do not receive shell access, filesystem access, GitHub credentials or unrestricted browser automation. The in-app preview is sandboxed and cannot read AgentOS settings or provider credentials. The Colab feature generates copyable notebook cells; Google sign-in and runtime selection happen on Google's Colab site, not inside AgentOS.
+## Preview and project safety
+
+The simulated browser previews locally generated project files in an isolated iframe. Network access is blocked; it is not a full internet browser or hosted deployment. Coding agents return project files and do not receive arbitrary shell access, general filesystem access, GitHub credentials or unrestricted browser automation. Generated code can be exported as a ZIP.
+
+## Other tools
+
+Agent missions, team configuration, Hugging Face model search and revision/file selection, Colab setup-cell handoff, runtime settings and activity history remain accessible from the sidebar or inspector. Google sign-in and Colab runtime activation still happen manually on Google's Colab site.
 
 ## Run locally
 
@@ -26,14 +32,10 @@ cp .env.example .env
 npm start
 ```
 
-Open `http://127.0.0.1:3000` and configure your model endpoint and model name in Settings. For a remote deployment, use HTTPS, set a strong `AGENTOS_ACCESS_TOKEN`, and configure exact allowed origins and model hosts. Never commit `.env` files, provider tokens, Google credentials, Hugging Face tokens or signing keys.
+Open `http://127.0.0.1:3000` and configure a model endpoint and model name in Settings. For remote use, enable HTTPS, configure an access token and restrict allowed origins and model hosts. Keep provider tokens, Colab credentials and Hugging Face tokens out of source control.
 
-## Android build and release
+## Android build
 
-The repository's GitHub Actions workflow validates the source archive, installs dependencies on Node.js 24, runs syntax checks and tests, then builds an Android debug APK with Capacitor and Java 21 when a `release/*` branch is pushed. The workflow publishes the APK and source archive to GitHub Releases after the build passes.
+GitHub Actions validates the source, runs syntax checks and tests on Node.js 24, then generates the Capacitor Android project and builds an Android debug APK with Java 21. Releases include the APK and matching source archive.
 
-The APK is a **debug/testing build**, not a Play Store production-signed release. Production signing requires a protected keystore and secure GitHub Actions secrets.
-
-## Honest scope
-
-AgentOS is a multi-agent workspace, not an unrestricted autonomous operating system. It does not provide arbitrary terminal commands, general filesystem execution, full browser automation, user accounts, a cloud database, a scheduler or cross-device mission memory. The simulated browser is limited to locally generated project files and does not make the project publicly accessible.
+The APK is a debug/testing build, not a production-signed Play Store release. Production signing requires a protected keystore and secure GitHub Actions secrets.
