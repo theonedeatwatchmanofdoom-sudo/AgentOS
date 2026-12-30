@@ -20,13 +20,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Reassemble and validate v0.7.0 source
+      - name: Reassemble base source and apply v0.8.0 overlay
         shell: bash
         run: |
           cat AgentOS-v0.7.0-source.part-*.b64 | tr -d '[:space:]' | base64 --decode > AgentOS-v0.7.0-source.zip
           unzip -t AgentOS-v0.7.0-source.zip
           mkdir agentos-src
           unzip -q AgentOS-v0.7.0-source.zip -d agentos-src
+          cat AgentOS-v0.8.0-overlay.part-*.b64 | tr -d '[:space:]' | base64 --decode > AgentOS-v0.8.0-overlay.zip
+          unzip -t AgentOS-v0.8.0-overlay.zip
+          unzip -q -o AgentOS-v0.8.0-overlay.zip -d agentos-src
+          (cd agentos-src && node scripts/patch-source.mjs)
+          (cd agentos-src && zip -qr ../AgentOS-v0.8.0-source.zip .)
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
@@ -54,13 +59,18 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Reassemble and validate v0.7.0 source
+      - name: Reassemble base source and apply v0.8.0 overlay
         shell: bash
         run: |
           cat AgentOS-v0.7.0-source.part-*.b64 | tr -d '[:space:]' | base64 --decode > AgentOS-v0.7.0-source.zip
           unzip -t AgentOS-v0.7.0-source.zip
           mkdir agentos-src
           unzip -q AgentOS-v0.7.0-source.zip -d agentos-src
+          cat AgentOS-v0.8.0-overlay.part-*.b64 | tr -d '[:space:]' | base64 --decode > AgentOS-v0.8.0-overlay.zip
+          unzip -t AgentOS-v0.8.0-overlay.zip
+          unzip -q -o AgentOS-v0.8.0-overlay.zip -d agentos-src
+          (cd agentos-src && node scripts/patch-source.mjs)
+          (cd agentos-src && zip -qr ../AgentOS-v0.8.0-source.zip .)
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
@@ -74,12 +84,12 @@ jobs:
         working-directory: agentos-src/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp agentos-src/android/app/build/outputs/apk/debug/app-debug.apk AgentOS-v0.7.0-debug.apk
+        run: cp agentos-src/android/app/build/outputs/apk/debug/app-debug.apk AgentOS-v0.8.0-debug.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AgentOS-v0.7.0-Android-APK
-          path: AgentOS-v0.7.0-debug.apk
+          name: AgentOS-v0.8.0-Android-APK
+          path: AgentOS-v0.8.0-debug.apk
           if-no-files-found: error
           retention-days: 30
       - name: Prepare release tag
@@ -96,11 +106,11 @@ jobs:
           name: AgentOS ${{ steps.release_meta.outputs.tag_name }}
           generate_release_notes: true
           files: |
-            AgentOS-v0.7.0-debug.apk
-            AgentOS-v0.7.0-source.zip
+            AgentOS-v0.8.0-debug.apk
+            AgentOS-v0.8.0-source.zip
           body: |
-            AgentOS v0.7.0 Android debug APK and complete source archive.
+            AgentOS v0.8.0 coding-first workspace redesign.
 
-            Includes context-window handoff recovery, optional bounded CEO loops, collaborative multi-agent Code Studio, ZIP project export and an offline sandboxed simulated-browser preview.
+            Includes ChatGPT-inspired left navigation, a coding-first chat workspace, a collapsible Files / Preview / Agents / Activity inspector, local coding project history and responsive mobile sidebars. Existing multi-agent coding, context recovery, bounded loops, offline sandboxed preview and Hugging Face / Colab workflows are retained.
 
-            This APK is for testing. It is not signed with a private production keystore and is not a Play Store release.
+            This APK is a debug/testing build, not a Play Store production-signed release.
