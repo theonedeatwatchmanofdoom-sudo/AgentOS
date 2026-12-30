@@ -43,7 +43,7 @@ jobs:
 
   android-apk:
     needs: test
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v') || github.ref == 'refs/heads/release/android-build-test'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -69,6 +69,9 @@ jobs:
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
+      - name: Install TypeScript for the Capacitor TypeScript config
+        working-directory: agentos-src
+        run: npm install --no-save --no-package-lock typescript@5.9.3 --no-audit --no-fund
       - name: Generate Android project
         working-directory: agentos-src
         run: npx cap add android
@@ -79,7 +82,7 @@ jobs:
         working-directory: agentos-src/android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       - name: Rename APK
-        run: cp agentos-src/android/app/build/outputs/apk/debug/app-debug.apk AgentOS-${GITHUB_REF_NAME:-manual}-debug.apk
+        run: cp agentos-src/android/app/build/outputs/apk/debug/app-debug.apk AgentOS-v0.4.0-debug.apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -109,6 +112,6 @@ jobs:
             AgentOS-*-debug.apk
             AgentOS-v0.4.0-source.zip
           body: |
-            AgentOS Android debug APK and complete source archive.
+            AgentOS Android debug APK and source archive.
 
-            This APK is for testing. It is not signed with a private production keystore and is not a Play Store release. Configure an authenticated HTTPS backend and an allowlisted model endpoint before connecting hosted model services.
+            This APK is intended for testing. It is not signed with a private production keystore and is not a Play Store release.

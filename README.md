@@ -1,8 +1,14 @@
-# AgentOS v0.4.0
+# AgentOS
 
-AgentOS is a mobile-first multi-agent AI command center. The complete source archive is published as a GitHub Release asset after the Android workflow succeeds.
+AgentOS is a mobile-first multi-agent AI command center.
 
-## Features
+## Repository status
+
+**No APK release has been published yet.** The repository's Android workflow previously passed its source validation and tests, but the Android job stopped at `npx cap add android` because the source archive did not install TypeScript for its `capacitor.config.ts` file. The workflow now installs TypeScript explicitly before generating the Android project, and a separate build-validation run is being used before publishing any release.
+
+The Hugging Face Model Hub and Colab notebook-handoff v0.5.0 source bundle is available as a separate project artifact, but it has **not yet been committed to this GitHub repository**. Therefore, the repository's current app source should not be described as containing those v0.5 features, and no v0.5 APK is available here.
+
+## Current v0.4 baseline features
 
 - CEO planning with a tailored assignment for each specialist.
 - Up to 12 specialists, with up to 6 working concurrently.
@@ -14,27 +20,24 @@ AgentOS is a mobile-first multi-agent AI command center. The complete source arc
 - Optional shared access token, CORS allowlist, request limits, rate limits, concurrency limits and security headers.
 - PWA shell and Capacitor Android wrapper.
 
-## Get the source and APK
+## Build validation
 
-Open [GitHub Releases](https://github.com/theonedeatwatchmanofdoom-sudo/AgentOS/releases). The `v0.4.0` release includes the complete source ZIP and an installable Android debug APK after the release workflow succeeds.
+GitHub Actions runs source validation, dependency installation, syntax checks and tests. The Android job additionally generates the Capacitor project and assembles a debug APK. A release is only considered published when the build succeeds and an entry with its APK asset appears in [GitHub Releases](https://github.com/theonedeatwatchmanofdoom-sudo/AgentOS/releases).
 
-To publish the release from this repository, the workflow is triggered by the `release/v0.4.0` branch. It reconstructs the source ZIP from the checked-in archive segments, validates the ZIP, installs dependencies, runs syntax checks/tests, builds the Android debug APK and attaches both assets to the release.
-
-The APK is for testing only, not a Play Store production-signed build. Production release signing needs a protected private keystore and dedicated GitHub secrets. Never commit API keys, `.env` files, keystores or passwords.
+The debug APK is for testing only, not a Play Store production-signed build. Production release signing requires a protected private keystore and dedicated GitHub secrets. Never commit API keys, `.env` files, keystores or passwords.
 
 ## Quick start
 
-Requirements: Node.js 24 or newer. Download the source ZIP from Releases, extract it, then:
+Requirements: Node.js 24 or newer.
 
 ```bash
 npm install
 cp .env.example .env
-# Set AGENTOS_ALLOW_LOCAL_MODELS=true only when using a local model endpoint.
 npm start
 ```
 
-Open `http://127.0.0.1:3000` and configure the model endpoint and model name under Settings. See the bundled README for deployment and security settings.
+Open `http://127.0.0.1:3000` and configure the model endpoint and model name under Settings.
 
-## Honest scope
+## Scope
 
-AgentOS is a multi-agent app, not an unrestricted autonomous operating system. Specialists use a shared provider API key and endpoint unless a model name is overridden. This version does not include built-in browser search, filesystem or terminal execution, GitHub write tools, user accounts, a cloud database, scheduled runs, or cross-device memory. API access remains under server configuration and allowlisting.
+AgentOS is a multi-agent app, not an unrestricted autonomous operating system. Specialists use a shared provider API key and endpoint unless a specialist specifies a model-name override. This baseline does not include built-in browser search, filesystem or terminal execution, GitHub write tools, user accounts, a cloud database, scheduled runs or cross-device memory.
