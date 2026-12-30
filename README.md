@@ -1,32 +1,22 @@
-# AgentOS
+# AgentOS v0.7.0
 
-AgentOS is a mobile-first multi-agent AI command center.
+AgentOS is a mobile-first multi-agent AI workspace. The v0.7.0 update combines context recovery and bounded CEO loops with collaborative multi-agent coding and an offline simulated browser preview.
 
-## Repository status
+## What is new
 
-**No APK release has been published yet.** The repository's Android workflow previously passed its source validation and tests, but the Android job stopped at `npx cap add android` because the source archive did not install TypeScript for its `capacitor.config.ts` file. The workflow now installs TypeScript explicitly before generating the Android project, and a separate build-validation run is being used before publishing any release.
+- **Context-window recovery:** when a provider reports a context limit, AgentOS creates a concise handoff retaining the task objective, constraints, decisions, completed work, pending work, risks and next action, then retries once with that handoff.
+- **Bounded looping:** optional CEO loop mode re-evaluates remaining success criteria after each cycle, carries forward a compact handoff and stops when complete. It is off by default and limited to 2–5 cycles.
+- **Collaborative Code Studio:** a CEO architect plans the project and splits work across specialist agents. Specialists contribute code in parallel; the CEO reconciles conflicts and integrates the result. Generated files can be browsed and exported as a ZIP bundle.
+- **Simulated Browser Preview:** preview the generated HTML app or website inside AgentOS. Local CSS and JavaScript are resolved from the project and the preview runs in a restricted iframe. It is an offline preview, not full Chromium or a deployment environment; network requests and external resources are blocked.
+- **Hugging Face Model Hub and Colab handoff:** search models, select repository revisions and files, and generate setup cells for Ollama (default), llama.cpp or vLLM.
 
-The Hugging Face Model Hub and Colab notebook-handoff v0.5.0 source bundle is available as a separate project artifact, but it has **not yet been committed to this GitHub repository**. Therefore, the repository's current app source should not be described as containing those v0.5 features, and no v0.5 APK is available here.
+## Architecture and boundaries
 
-## Current v0.4 baseline features
+The CEO and specialist agents use the configured OpenAI-compatible provider. Up to 12 specialists can be configured and up to 6 can execute concurrently. Code Studio uses the same provider connection and context recovery as missions.
 
-- CEO planning with a tailored assignment for each specialist.
-- Up to 12 specialists, with up to 6 working concurrently.
-- Optional per-agent model-name overrides.
-- Live progress streaming and cancellation.
-- CEO synthesis with an optional independent quality-review pass.
-- Mission templates, Markdown report export, and local browser/device history.
-- OpenAI-compatible provider support with server-side hostname allowlisting.
-- Optional shared access token, CORS allowlist, request limits, rate limits, concurrency limits and security headers.
-- PWA shell and Capacitor Android wrapper.
+The coding agents return project files; they do not receive shell access, filesystem access, GitHub credentials or unrestricted browser automation. The in-app preview is sandboxed and cannot read AgentOS settings or provider credentials. The Colab feature generates copyable notebook cells; Google sign-in and runtime selection happen on Google's Colab site, not inside AgentOS.
 
-## Build validation
-
-GitHub Actions runs source validation, dependency installation, syntax checks and tests. The Android job additionally generates the Capacitor project and assembles a debug APK. A release is only considered published when the build succeeds and an entry with its APK asset appears in [GitHub Releases](https://github.com/theonedeatwatchmanofdoom-sudo/AgentOS/releases).
-
-The debug APK is for testing only, not a Play Store production-signed build. Production release signing requires a protected private keystore and dedicated GitHub secrets. Never commit API keys, `.env` files, keystores or passwords.
-
-## Quick start
+## Run locally
 
 Requirements: Node.js 24 or newer.
 
@@ -36,8 +26,14 @@ cp .env.example .env
 npm start
 ```
 
-Open `http://127.0.0.1:3000` and configure the model endpoint and model name under Settings.
+Open `http://127.0.0.1:3000` and configure your model endpoint and model name in Settings. For a remote deployment, use HTTPS, set a strong `AGENTOS_ACCESS_TOKEN`, and configure exact allowed origins and model hosts. Never commit `.env` files, provider tokens, Google credentials, Hugging Face tokens or signing keys.
 
-## Scope
+## Android build and release
 
-AgentOS is a multi-agent app, not an unrestricted autonomous operating system. Specialists use a shared provider API key and endpoint unless a specialist specifies a model-name override. This baseline does not include built-in browser search, filesystem or terminal execution, GitHub write tools, user accounts, a cloud database, scheduled runs or cross-device memory.
+The repository's GitHub Actions workflow validates the source archive, installs dependencies on Node.js 24, runs syntax checks and tests, then builds an Android debug APK with Capacitor and Java 21 when a `release/*` branch is pushed. The workflow publishes the APK and source archive to GitHub Releases after the build passes.
+
+The APK is a **debug/testing build**, not a Play Store production-signed release. Production signing requires a protected keystore and secure GitHub Actions secrets.
+
+## Honest scope
+
+AgentOS is a multi-agent workspace, not an unrestricted autonomous operating system. It does not provide arbitrary terminal commands, general filesystem execution, full browser automation, user accounts, a cloud database, a scheduler or cross-device mission memory. The simulated browser is limited to locally generated project files and does not make the project publicly accessible.
