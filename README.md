@@ -1,41 +1,43 @@
-# AgentOS v0.5.0
+# AgentOS
 
-AgentOS is a mobile-first multi-agent AI command center with a Hugging Face model hub and a user-controlled Google Colab notebook handoff.
+AgentOS is a mobile-first multi-agent AI command center.
 
-## v0.5.0 features
+## Repository status
 
-- CEO planning and final synthesis with specialist agents.
-- Hugging Face model search, repository revision selection and model file/quantization selection.
-- Setup-cell generation for Ollama by default, with llama.cpp and vLLM alternatives.
-- Copyable setup commands and a bundled Colab notebook starter.
-- Mobile-first PWA and Capacitor Android wrapper.
-- Server-side validation, model endpoint allowlisting, rate limits, request limits and optional access-token protection.
+**No APK release has been published yet.** The repository's Android workflow previously passed its source validation and tests, but the Android job stopped at `npx cap add android` because the source archive did not install TypeScript for its `capacitor.config.ts` file. The workflow now installs TypeScript explicitly before generating the Android project, and a separate build-validation run is being used before publishing any release.
 
-## Google Colab safety and usage
+The Hugging Face Model Hub and Colab notebook-handoff v0.5.0 source bundle is available as a separate project artifact, but it has **not yet been committed to this GitHub repository**. Therefore, the repository's current app source should not be described as containing those v0.5 features, and no v0.5 APK is available here.
 
-AgentOS does not sign in to Google or remotely control a Colab terminal. Open the included `colab/AgentOS-Colab-Connector.ipynb` in your own Colab session, sign in with Google there, select a runtime, then copy a model-specific setup cell from AgentOS and run it yourself. Gated Hugging Face repositories may require a token; enter it only into the notebook's secure prompt and never commit or share it. The notebook does not create a public tunnel or remote-control bridge.
+## Current v0.4 baseline features
 
-Model availability, GPU access, session limits and licensing depend on Hugging Face, the model author and Google Colab. Review model requirements and licences before running a model.
+- CEO planning with a tailored assignment for each specialist.
+- Up to 12 specialists, with up to 6 working concurrently.
+- Optional per-agent model-name overrides.
+- Live progress streaming and cancellation.
+- CEO synthesis with an optional independent quality-review pass.
+- Mission templates, Markdown report export, and local browser/device history.
+- OpenAI-compatible provider support with server-side hostname allowlisting.
+- Optional shared access token, CORS allowlist, request limits, rate limits, concurrency limits and security headers.
+- PWA shell and Capacitor Android wrapper.
 
-## Build and test
+## Build validation
 
-Requirements: Node.js 24 or newer, Java 21 for Android builds.
+GitHub Actions runs source validation, dependency installation, syntax checks and tests. The Android job additionally generates the Capacitor project and assembles a debug APK. A release is only considered published when the build succeeds and an entry with its APK asset appears in [GitHub Releases](https://github.com/theonedeatwatchmanofdoom-sudo/AgentOS/releases).
 
-```bash
-npm install
-npm run check
-npm test
-npm start
-```
-
-The GitHub Actions workflow validates the source archive, runs tests and builds an Android debug APK. Pushes to `release/v0.5.0` or the `v0.5.0` tag trigger the APK build and publish a GitHub Release with the APK and source archive after checks pass.
-
-## Android build status
-
-The automated artifact is a debug APK for testing. It is not signed with a private production keystore and is not a Play Store production release. Production signing requires a protected keystore and dedicated GitHub secrets. Never commit API keys, access tokens, `.env` files, keystores or passwords.
+The debug APK is for testing only, not a Play Store production-signed build. Production release signing requires a protected private keystore and dedicated GitHub secrets. Never commit API keys, `.env` files, keystores or passwords.
 
 ## Quick start
 
-Copy `.env.example` to `.env`, configure the server and model endpoint, then run `npm start`. Open `http://127.0.0.1:3000`.
+Requirements: Node.js 24 or newer.
 
-AgentOS is a multi-agent application, not an unrestricted autonomous operating system. The Colab workflow is intentionally a user-run notebook handoff, not an unattended remote shell.
+```bash
+npm install
+cp .env.example .env
+npm start
+```
+
+Open `http://127.0.0.1:3000` and configure the model endpoint and model name under Settings.
+
+## Scope
+
+AgentOS is a multi-agent app, not an unrestricted autonomous operating system. Specialists use a shared provider API key and endpoint unless a specialist specifies a model-name override. This baseline does not include built-in browser search, filesystem or terminal execution, GitHub write tools, user accounts, a cloud database, scheduled runs or cross-device memory.
