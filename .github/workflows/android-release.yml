@@ -1,0 +1,55 @@
+name: Android APK release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Restore AgentOS source archive
+        run: |
+          base64 -d AgentOS-v0.3.zip.base64 > /tmp/AgentOS-v0.3.zip
+          unzip -q /tmp/AgentOS-v0.3.zip
+          cp -a agentos-v0.3/. .
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Sync Android app
+        run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk AgentOS-${GITHUB_REF_NAME:-manual}-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AgentOS-Android-APK
+          path: AgentOS-*-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AgentOS ${{ github.ref_name }}
+          generate_release_notes: true
+          files: AgentOS-*-debug.apk
+          body: |
+            Installable Android debug APK built by GitHub Actions.
+            This is a testing build, not a Play Store production-signed APK.
