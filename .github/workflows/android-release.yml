@@ -23,10 +23,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Reconstruct and validate source archive
+      - name: Reassemble and validate source archive
         shell: bash
         run: |
-          cat AgentOS-source.part-*.b64 | base64 --decode > AgentOS-v0.4.0-source.zip
+          : > AgentOS-v0.4.0-source.zip
+          for part in AgentOS-source.part-*.b64; do base64 --decode "$part" >> AgentOS-v0.4.0-source.zip; done
           unzip -t AgentOS-v0.4.0-source.zip
           mkdir agentos-src
           unzip AgentOS-v0.4.0-source.zip -d agentos-src
@@ -57,10 +58,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Reconstruct and validate source archive
+      - name: Reassemble and validate source archive
         shell: bash
         run: |
-          cat AgentOS-source.part-*.b64 | base64 --decode > AgentOS-v0.4.0-source.zip
+          : > AgentOS-v0.4.0-source.zip
+          for part in AgentOS-source.part-*.b64; do base64 --decode "$part" >> AgentOS-v0.4.0-source.zip; done
           unzip -t AgentOS-v0.4.0-source.zip
           mkdir agentos-src
           unzip AgentOS-v0.4.0-source.zip -d agentos-src
