@@ -27,6 +27,13 @@ jobs:
           unzip -t AgentOS-v0.7.0-source.zip
           mkdir agentos-src
           unzip -q AgentOS-v0.7.0-source.zip -d agentos-src
+          zip -qr agentos-source-inspect.zip agentos-src
+      - name: Upload reconstructed source for UI work
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentos-source-inspect
+          path: agentos-source-inspect.zip
+          retention-days: 1
       - name: Install dependencies
         working-directory: agentos-src
         run: npm install --no-audit --no-fund
