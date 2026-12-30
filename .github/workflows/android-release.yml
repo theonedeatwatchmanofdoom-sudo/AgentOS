@@ -1,0 +1,100 @@
+name: AgentOS checks and Android APK
+
+on:
+  push:
+    branches: [main, 'release/**']
+    tags: ['v*']
+  create:
+    branches: ['release/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Extract AgentOS source
+        run: mkdir agentos-src && unzip AgentOS-v0.4.0-source.zip -d agentos-src
+      - name: Install dependencies
+        working-directory: agentos-src
+        run: npm install --no-audit --no-fund
+      - name: Check JavaScript syntax
+        working-directory: agentos-src
+        run: npm run check
+      - name: Run tests
+        working-directory: agentos-src
+        run: npm test
+
+  android-apk:
+    needs: test
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Extract AgentOS source
+        run: mkdir agentos-src && unzip AgentOS-v0.4.0-source.zip -d agentos-src
+      - name: Install dependencies
+        working-directory: agentos-src
+        run: npm install --no-audit --no-fund
+      - name: Generate Android project
+        working-directory: agentos-src
+        run: npx cap add android
+      - name: Sync app into Android project
+        working-directory: agentos-src
+        run: npx cap sync android
+      - name: Build installable debug APK
+        working-directory: agentos-src/android
+        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - name: Rename APK
+        run: cp agentos-src/android/app/build/outputs/apk/debug/app-debug.apk AgentOS-${GITHUB_REF_NAME:-manual}-debug.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgentOS-Android-APK
+          path: AgentOS-*-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Prepare release tag
+        id: release_meta
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/heads/release/* ]]; then
+            echo "tag_name=${GITHUB_REF#refs/heads/release/}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag_name=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Publish GitHub release with APK
+        if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/heads/release/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag_name }}
+          target_commitish: ${{ github.sha }}
+          name: AgentOS ${{ steps.release_meta.outputs.tag_name }}
+          generate_release_notes: true
+          files: AgentOS-*-debug.apk
+          body: |
+            AgentOS Android debug APK.
+
+            This APK is intended for testing. It is not signed with a private production keystore and is not a Play Store release. Configure an authenticated HTTPS backend and an allowlisted model endpoint before using hosted services.
